@@ -58,7 +58,7 @@ self.addEventListener("notificationclick", (event) => {
 * Service Worker 등록
 * Subscription 등록
 * Subscription 해제
-```
+```js
 const axios = require("axios");
 
 /**
