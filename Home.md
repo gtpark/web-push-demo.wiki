@@ -84,8 +84,10 @@ class PushService {
 
         console.log("Support for Service worker and Push Manager");
         await Promise.all([
-            this.__loadVapidPublicKey().then(publicKey => this.__byteVapidKey = base64ToUint8Array(publicKey)),
-            navigator.serviceWorker.register("/js/push/worker.js").then(reg => this.__reg = reg)
+            this.__loadVapidPublicKey()
+                .then(publicKey => this.__byteVapidKey = base64ToUint8Array(publicKey)),
+            navigator.serviceWorker.register("/js/push/worker.js")
+                .then(reg => this.__reg = reg)
         ]);
 
         console.log("Service worker is registered", this.__reg);
@@ -126,18 +128,20 @@ class PushService {
 
     unsubscribe() {
         return this.__getSubscription().then(async subscription => {
-            const {endpoint} = subscription;
-            const response = await axios.delete(`/push/subscriptions/${encodeURIComponent(endpoint)}`);
+            const encEndpoint = encodeURIComponent(subscription.endpoint);
+            const response = await axios.delete(`/push/subscriptions/${encEndpoint}`);
             await subscription.unsubscribe();
         });
     }
 
     __getSubscription() {
-        return this.__initPromise.then(reg => reg.pushManager.getSubscription());
+        return this.__initPromise
+            .then(reg => reg.pushManager.getSubscription());
     }
 
     isSubscribed() {
-        return this.__getSubscription().then(subscription => Promise.resolve(!!subscription));
+        return this.__getSubscription()
+            .then(subscription => Promise.resolve(!!subscription));
     }
 }
 
